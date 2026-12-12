@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Caption-sourced, safety-first LiveWire troubleshooting triage.">
+<title>LiveWire Repair Research | Safe Triage</title>
+<style>
+:root { color-scheme: light; font-family: system-ui, sans-serif; background: #f3f5f4; color: #17211f; }
+body { max-width: 900px; margin: 0 auto; padding: 1.25rem; line-height: 1.55; }
+header, main, footer { background: white; border: 1px solid #d5ddda; border-radius: 12px; padding: 1.25rem; margin: 1rem 0; }
+h1, h2 { line-height: 1.2; }
+.notice { border-left: 5px solid #a33b20; background: #fff3ef; padding: 0.9rem; }
+label, select, input, button { display: block; width: 100%; margin-top: 0.6rem; }
+select, input, button { font: inherit; padding: 0.75rem; border-radius: 8px; }
+button { cursor: pointer; color: white; background: #174b3e; border: 0; }
+button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #e3a72f; outline-offset: 3px; }
+#result { margin-top: 1rem; padding: 1rem; border: 1px solid #c7d2ce; border-radius: 8px; }
+.urgent { color: #842b18; font-weight: 700; }
+.tracker-item { margin: 0.8rem 0; padding: 0.8rem; border: 1px solid #d5ddda; border-radius: 8px; }
+.tracker-actions { display: grid; gap: 0.5rem; }
+li { margin: 0.4rem 0; }
+small { color: #475651; }
+</style>
+</head>
+<body>
+<header>
+<h1>LiveWire repair research: safe triage</h1>
+<p>Choose the closest symptom to see cautious next steps grounded in the Bikes and Beards video captions.</p>
+<p class="notice"><strong>High-voltage warning:</strong> Do not open the traction battery, probe high-voltage wiring, bypass an interlock, defeat security, or ride a bike with unresolved faults. Stop and use a qualified LiveWire/Harley-Davidson EV technician.</p>
+</header>
+<main>
+<h2>What are you seeing?</h2>
+<label for="symptom">Select a symptom</label>
+<select id="symptom">
+<option value="">Choose one…</option>
+<option value="no-power">No power / bike appears bricked</option>
+<option value="no-charge">Battery shows 0% or will not charge</option>
+<option value="low-voltage">12V battery or electrical drain concern</option>
+<option value="warning">Warning light, diagnostic message, or module fault</option>
+<option value="security">Fork-lock, key, or security/access problem</option>
+<option value="after-repair">Still will not operate after a repair or charge</option>
+</select>
+<button id="triage" type="button">Show safe next steps</button>
+<section id="result" aria-live="polite" aria-atomic="true"><p>Select a symptom to begin. This tool is triage, not a repair procedure or a confirmed diagnosis.</p></section>
+<section aria-labelledby="tracker-heading">
+<h2 id="tracker-heading">Repair log</h2>
+<p>This log only tracks your notes in this browser. Removing a note does not fix the motorcycle or clear its fault codes. Mark a fault resolved only after a qualified technician verifies the repair.</p>
+<form id="issue-form">
+<label for="issue-input">Add an issue or service finding</label>
+<input id="issue-input" maxlength="180" required>
+<button type="submit">Add to repair log</button>
+</form>
+<ul id="repair-log" aria-live="polite"></ul>
+</section>
+</main>
+<footer>
+<h2>How to use this guide</h2>
+<p>Record the exact dashboard message, when the symptom occurs, charge status, and recent service work. Share that information and the source videos with a qualified technician.</p>
+<p><small>Evidence links point to timestamped, machine-generated captions. Captions can be inaccurate; verify claims against the video. The public series does not establish one definitive root cause.</small></p>
+</footer>
+<script>
+// Keep recommendations conservative: this tool reports safe observations, not repair steps.
+const cases = {
+  "no-power": { title: "No power / bricked state", urgency: "Do not keep trying to start or ride it.", steps: ["Check only for obvious external damage, smoke, unusual heat, or odor without touching suspect components.", "Note the display state and any warning text; do not remove covers or disconnect high-voltage parts.", "Have a qualified technician assess the 12V support system and vehicle fault history."], evidence: ["Episode 2 captions at 00:00:27–00:00:36 describe a bike that would not turn on or charge and a high-voltage battery reported at 0%."], url: "https://www.youtube.com/watch?v=1XYmltdE-NM&t=27s" },
+  "no-charge": { title: "Battery at 0% / will not charge", urgency: "Stop if charging causes heat, odor, noise, a warning, or visible damage.", steps: ["Follow the owner's manual for an ordinary external charge check; inspect only the cable and outlet for visible damage.", "Do not repeatedly retry charging, open the battery, use improvised adapters, or work on the onboard charger.", "Arrange professional diagnosis of the charge path, onboard charger, battery, and stored faults."], evidence: ["Episode 5 captions at 00:00:34–00:00:55 discuss a 0% high-voltage battery, an onboard-charger replacement suggestion, and a reported 12V drain. These are video statements, not a confirmed diagnosis."], url: "https://www.youtube.com/watch?v=-SyKlGfw_0k&t=34s" },
+  "low-voltage": { title: "12V battery / electrical drain concern", urgency: "Avoid jump-starting or electrical probing unless the official owner's manual explicitly directs a safe owner procedure.", steps: ["Record any recent battery replacement, charging, storage, or service history.", "Ask a qualified technician to test the 12V system and determine whether a parasitic drain is present.", "Have the technician check whether low 12V supply coincides with communication or charging faults."], evidence: ["Episode 5 captions at 00:00:48 mention a reported 6-amp drain on the 12V battery. It is a claim in the video, not an independent measurement verified here."], url: "https://www.youtube.com/watch?v=-SyKlGfw_0k&t=48s" },
+  "warning": { title: "Warning message / module fault", urgency: "Do not clear, bypass, or try to defeat a warning or interlock.", steps: ["Photograph the exact message and record when it appeared.", "Ask the service shop to preserve and provide the complete diagnostic report before codes are cleared.", "Have an EV-qualified technician check module communication and battery/charging status using approved service tools."], evidence: ["Episode 11 captions at 00:00:01–00:00:25 say the replacement battery still did not charge or allow the bike to operate, with discussion of the BMS."], url: "https://www.youtube.com/watch?v=8j04GyMHxbg&t=1s" },
+  "security": { title: "Fork-lock / key / access problem", urgency: "Do not bypass the lock, extract credentials, or defeat security controls.", steps: ["Use only the owner's documented key/fob and the normal instructions in the official manual.", "Record the exact lock or security message and whether it changes with the key/fob.", "Contact an authorized service provider to verify access-system status and module communication."], evidence: ["Episode 2 covers lockout/security themes. These captions do not authorize bypassing anti-theft systems."], url: "https://www.youtube.com/watch?v=1XYmltdE-NM&t=0s" },
+  "after-repair": { title: "Fault remains after repair or charging", urgency: "Do not ride until the vehicle passes an appropriate professional safety check.", steps: ["Write down exactly what changed during the repair and what symptoms remain.", "Ask the shop to document charge state, warnings, parts changed, and post-repair checks.", "Request a system-level diagnosis; do not assume a repaired battery alone resolves charging, control, or access faults."], evidence: ["Episode 11 captions at 00:00:01–00:00:16 report that the installed battery still did not charge or let the motorcycle operate."], url: "https://www.youtube.com/watch?v=8j04GyMHxbg&t=1s" }
+};
+const selector = document.querySelector("#symptom"); // Reads the selected symptom.
+const output = document.querySelector("#result"); // Finds the accessible result panel.
+document.querySelector("#triage").addEventListener("click", () => { // Runs only after the user asks for guidance.
+  const item = cases[selector.value]; // Looks up a fixed, reviewed recommendation.
+  if (!item) { output.textContent = "Choose a symptom first."; return; } // Handles an empty selection.
+  output.replaceChildren(); // Removes the previous result without interpreting HTML.
+  const heading = document.createElement("h3"); // Creates the result heading safely.
+  heading.textContent = item.title; // Inserts plain text, not executable markup.
+  output.append(heading); // Adds the heading to the result panel.
+  const warning = document.createElement("p"); // Creates a separate urgency message.
+  warning.className = "urgent"; // Applies the high-visibility warning style.
+  warning.textContent = item.urgency; // Displays the caution for this symptom.
+  output.append(warning); // Adds the caution before the steps.
+  const list = document.createElement("ul"); // Creates a list for the safe steps.
+  item.steps.forEach((step) => { const li = document.createElement("li"); li.textContent = step; list.append(li); }); // Adds each step as text.
+  output.append(list); // Displays the safe steps.
+  const sourceTitle = document.createElement("h4"); // Labels the evidence section.
+  sourceTitle.textContent = "Caption evidence (verify against video)"; // Avoids presenting captions as authoritative service data.
+  output.append(sourceTitle); // Adds the evidence label.
+  item.evidence.forEach((source) => { const p = document.createElement("p"); p.textContent = source; output.append(p); }); // Shows short source notes.
+  const link = document.createElement("a"); // Creates a link to the public source video.
+  link.href = item.url; // Uses the reviewed video URL and timestamp.
+  link.textContent = "Open the cited video at its caption timestamp"; // Tells users what the link opens.
+  link.rel = "noopener noreferrer"; // Prevents the new tab from controlling this page.
+  link.target = "_blank"; // Opens the source video in a separate tab.
+  output.append(link); // Displays the source link after the evidence notes.
+});
+const logKey = "livewire-safe-triage-log"; // Names this browser's local repair-log storage.
+const initialLog = [{ text: "Battery was reportedly at 53%, but the bike still would not charge or run.", resolved: false }, { text: "A battery tamper/protection fault was suspected after pack work; not confirmed.", resolved: false }, { text: "Battery/control-module pairing or communication may still be unresolved; module replacement was not a guaranteed fix.", resolved: false }]; // Seeds the latest video's unresolved concerns with uncertainty clearly stated.
+let repairLog = JSON.parse(localStorage.getItem(logKey) || "null") || initialLog; // Loads saved notes or the initial evidence-based concerns.
+const repairList = document.querySelector("#repair-log"); // Finds the list that displays repair-log entries.
+function saveRepairLog() { localStorage.setItem(logKey, JSON.stringify(repairLog)); } // Persists the notes locally in this browser only.
+function renderRepairLog() { // Rebuilds the visible log from the current local data.
+  repairList.replaceChildren(); // Clears old rows without interpreting user-entered HTML.
+  repairLog.forEach((issue, index) => { // Creates a separate row for every tracked issue.
+    const row = document.createElement("li"); // Creates the row container.
+    row.className = "tracker-item"; // Applies the bordered tracker-row style.
+    const detail = document.createElement("p"); // Creates a safe text field for the issue description.
+    detail.textContent = issue.text; // Inserts the description as plain text.
+    row.append(detail); // Adds the issue description to its row.
+    const status = document.createElement("p"); // Creates the current verification state.
+    status.textContent = issue.resolved ? "Status: technician-verified resolved" : "Status: open / not verified resolved"; // Avoids calling an unverified issue fixed.
+    row.append(status); // Adds the status under the issue description.
+    const actions = document.createElement("div"); // Groups the row's action buttons.
+    actions.className = "tracker-actions"; // Styles the action group.
+    const resolve = document.createElement("button"); // Creates the resolve/reopen action.
+    resolve.type = "button"; // Prevents this button from submitting the issue form.
+    resolve.textContent = issue.resolved ? "Reopen issue" : "Mark resolved after technician verification"; // Makes the required verification condition explicit.
+    resolve.addEventListener("click", () => { if (!issue.resolved && !confirm("Only continue if a qualified technician verified the repair. This changes the log only.")) return; repairLog[index].resolved = !issue.resolved; saveRepairLog(); renderRepairLog(); }); // Requires confirmation before recording a verified repair.
+    actions.append(resolve); // Adds the resolve/reopen action to the row.
+    const remove = document.createElement("button"); // Creates an option to remove this note from the tracker.
+    remove.type = "button"; // Keeps note removal separate from form submission.
+    remove.textContent = "Remove from this browser's log"; // Clarifies that only the note is removed.
+    remove.addEventListener("click", () => { if (!confirm("Remove this tracking note only? This does not fix the bike or clear fault codes.")) return; repairLog = repairLog.filter((_, current) => current !== index); saveRepairLog(); renderRepairLog(); }); // Warns before deleting a note and leaves the vehicle unchanged.
+    actions.append(remove); // Adds the remove action to the row.
+    row.append(actions); // Adds both actions to the issue row.
+    repairList.append(row); // Displays the completed issue row.
+  });
+}
+document.querySelector("#issue-form").addEventListener("submit", (event) => { // Handles adding a user-entered tracking note.
+  event.preventDefault(); // Prevents the page from reloading on form submission.
+  const field = document.querySelector("#issue-input"); // Finds the issue text field.
+  const text = field.value.trim(); // Removes accidental whitespace around the note.
+  if (!text) return; // Rejects a blank issue description.
+  repairLog.unshift({ text, resolved: false }); // Adds the new item at the top as unresolved.
+  saveRepairLog(); // Saves the updated list in this browser.
+  renderRepairLog(); // Refreshes the visible issue list.
+  field.value = ""; // Clears the input after the issue is added.
+});
+renderRepairLog(); // Shows saved or initial entries when the page loads.
+</script>
+</body>
+</html>
